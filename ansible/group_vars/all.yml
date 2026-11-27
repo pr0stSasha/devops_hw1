@@ -1,0 +1,29 @@
+---
+deploy_user: deployer
+deploy_user_shell: /bin/bash
+deploy_user_groups:
+  - sudo
+deploy_user_ssh_public_key: ""
+
+docker_apt_key_url: https://download.docker.com/linux/ubuntu/gpg
+docker_apt_keyring: /etc/apt/keyrings/docker.asc
+docker_apt_repository_url: https://download.docker.com/linux/ubuntu
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+docker_service: docker
+
+common_packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - apt-transport-https
+  - git
+  - jq
+  - htop
+  - python3-pip
+  - rsyslog

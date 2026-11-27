@@ -1,0 +1,32 @@
+---
+- name: Ensure the target OS is Debian/Ubuntu family
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "Debian"
+    fail_msg: >-
+      Role 'common' supports Debian/Ubuntu only, got
+      {{ ansible_distribution }} {{ ansible_distribution_version }}
+    quiet: true
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    force_apt_get: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    autoclean: true
+
+- name: Ensure /var/log/syslog exists (required by monitor.sh)
+  ansible.builtin.file:
+    path: /var/log/syslog
+    state: touch
+    modification_time: preserve
+    access_time: preserve
+    mode: "0640"
+    owner: root
+    group: adm
+  changed_when: false
