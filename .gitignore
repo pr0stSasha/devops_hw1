@@ -1,0 +1,39 @@
+# ---------- Terraform ----------
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# переменные могут содержать секреты — коммитим только *.example
+*.tfvars
+!*.tfvars.example
+
+# ---------- Ansible ----------
+*.retry
+ansible/.vault_pass
+ansible/venv/
+ansible/collections/
+ansible/*.log
+
+# ---------- Логи и артефакты ----------
+logs/
+*.log
+screenshots/*.png
+!docs/screenshots/.gitkeep
+
+# ---------- ОС / IDE ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
