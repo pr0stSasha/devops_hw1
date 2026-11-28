@@ -1,0 +1,55 @@
+---
+# ---------------------------------------------------------------------------
+# ДЗ #1, Этап 3: Host Configuration
+#
+# Playbook приводит "чистый" Ubuntu-хост в состояние, готовое к запуску
+# контейнеров:
+#   1. базовые пакеты и apt-кэш            (role: common)
+#   2. пользователь deployer с sudo без пароля (role: deployer)
+#   3. Docker Engine + Compose plugin + автозапуск (role: docker)
+#
+# Playbook идемпотентен: повторный запуск даёт changed=0.
+#
+# Запуск:
+#   ansible-playbook setup_host.yml                 # применение
+#   ansible-playbook setup_host.yml --check --diff  # dry-run
+#   ansible-playbook setup_host.yml --diff          # идемпотентность (2-й прогон)
+# ---------------------------------------------------------------------------
+- name: Configure host as a Docker-ready DevOps node
+  hosts: docker_hosts
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Show target host information
+      ansible.builtin.debug:
+        msg:
+          - "host: {{ inventory_hostname }}"
+          - "os: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "kernel: {{ ansible_kernel }}"
+      tags: [always]
+
+  roles:
+    - role: common
+      tags: [common]
+    - role: deployer
+      tags: [deployer, users]
+    - role: docker
+      tags: [docker]
+
+  post_tasks:
+    - name: Check Docker Engine version
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Check Docker Compose plugin version
+      ansible.builtin.command: docker compose version
+      register: compose_version
+      changed_when: false
+
+    - name: Report installed versions
+      ansible.builtin.debug:
+        msg:
+          - "{{ docker_version.stdout }}"
+          - "{{ compose_version.stdout }}"

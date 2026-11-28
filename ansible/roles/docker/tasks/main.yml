@@ -1,0 +1,71 @@
+---
+- name: Check whether a Docker daemon is already available
+  ansible.builtin.command: docker info --format '{% raw %}{{ .ServerVersion }}{% endraw %}'
+  register: docker_present
+  changed_when: false
+  failed_when: false
+
+- name: Report Docker detection result
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'Docker уже доступен (v' ~ docker_present.stdout ~ '), установка пропускается'
+         if docker_present.rc == 0
+         else 'Docker не найден - выполняется установка' }}
+
+- name: Install and configure Docker Engine
+  when: docker_present.rc != 0
+  block:
+    - name: Ensure keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Download Docker GPG key
+      ansible.builtin.get_url:
+        url: "{{ docker_apt_key_url }}"
+        dest: "{{ docker_apt_keyring }}"
+        owner: root
+        group: root
+        mode: "0644"
+        force: false
+
+    - name: Add Docker apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ 'amd64' if ansible_architecture == 'x86_64'
+          else 'arm64' }} signed-by={{ docker_apt_keyring }}]
+          {{ docker_apt_repository_url }} {{ ansible_distribution_release }} stable
+        filename: docker
+        state: present
+        update_cache: false
+
+    - name: Install Docker Engine and Compose plugin
+      ansible.builtin.apt:
+        name: "{{ docker_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure Docker service is enabled and running
+      ansible.builtin.systemd:
+        name: "{{ docker_service }}"
+        state: started
+        enabled: true
+        daemon_reload: true
+
+- name: Verify that the Docker daemon responds
+  ansible.builtin.command: docker info --format '{% raw %}{{ .ServerVersion }}{% endraw %}'
+  register: docker_info
+  changed_when: false
+  retries: 3
+  delay: 2
+  until: docker_info.rc == 0
+
+- name: Add deploy user to the docker group
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    groups: docker
+    append: true

@@ -1,0 +1,13 @@
+# Пример переопределения переменных.
+# Скопируйте в terraform.tfvars (файл в .gitignore) и поправьте под себя:
+#   cp terraform.tfvars.example terraform.tfvars
+project_name        = "dz1-tf"
+nginx_image         = "nginx:1.27-alpine"
+nginx_external_port = 8080
+restart_policy      = "unless-stopped"
+
+labels = {
+  project     = "devops-hw1"
+  managed_by  = "terraform"
+  environment = "study"
+}
